@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>梵高画廊 (Van Gogh Gallery)</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+      :root {
+        --primary-bg: #0b1026; /* Deep Starry Night Blue */
+        --card-bg: #16203c;    /* Slightly lighter blue for cards */
+        --accent-gold: #f5d04c; /* Van Gogh Yellow/Gold */
+        --text-light: #ecf0f1;
+        --text-muted: #bdc3c7;
+        --border-radius: 8px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Lato', sans-serif;
+        background-color: var(--primary-bg);
+        color: var(--text-light);
+        line-height: 1.6;
+      }
+
+      h1, h2, h3 {
+        font-family: 'Playfair Display', serif;
+      }
+
+      /* Header Styles */
+      
+      header {
+        text-align: center;
+        padding: 4rem 1rem;
+        background: linear-gradient(to bottom, #0b1026, #111a3b);
+        border-bottom: 1px solid #2c3e50;
+      }
+
+      .header-title {
+        font-size: 3.5rem;
+        color: var(--accent-gold);
+        margin-bottom: 0.5rem;
+        letter-spacing: 2px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      }
+
+      .header-subtitle {
+        font-size: 1.2rem;
+        color: var(--text-muted);
+        font-style: italic;
+      }
+
+      /* Gallery Container */
+      .gallery-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 3rem 1rem;
+      }
+
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2.5rem;
+      }
+
+      /* Artwork Card Styles */
+      .artwork-card {
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .artwork-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+      }
+
+      .image-container {
+        width: 100%;
+        height: auto;
+        overflow: hidden;
+        border-bottom: 4px solid var(--accent-gold);
+        cursor: zoom-in;
+        position: relative;
+      }
+
+      .artwork-image {
+        width: 100%;
+        height: auto;
+        display: block;
+        transition: transform 0.5s ease;
+      }
+
+      .artwork-card:hover .artwork-image {
+        transform: scale(1.05);
+      }
+
+      .artwork-info {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .artwork-title {
+        font-size: 1.4rem;
+        color: var(--accent-gold);
+        margin-bottom: 0.2rem;
+      }
+
+      .artwork-meta {
+        font-size: 0.9rem;
+        color: #8daac4;
+        margin-bottom: 1rem;
+        font-style: italic;
+        font-family: 'Playfair Display', serif;
+      }
+
+      .artwork-description {
+        font-size: 1rem;
+        color: var(--text-light);
+        line-height: 1.6;
+        flex: 1;
+      }
+
+      /* Footer Styles */
+      footer {
+        text-align: center;
+        padding: 2rem;
+        margin-top: 3rem;
+        color: var(--accent-gold);
+        font-size: 0.9rem;
+        border-top: 1px solid #1c2b4d;
+        font-family: "Playfair Display", serif;
+      }
+
+      /* Modal Styles */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.9);
+        z-index: 1000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem;
+        cursor: zoom-out;
+        animation: fadeIn 0.3s ease-out;
+        display: none;
+      }
+
+      .modal-content {
+        position: relative;
+        max-width: 100%;
+        max-height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: default;
+      }
+
+      .modal-image {
+        max-width: 100%;
+        max-height: 85vh;
+        object-fit: contain;
+        border: 2px solid var(--accent-gold);
+        border-radius: 4px;
+        box-shadow: 0 0 50px rgba(0,0,0,0.5);
+      }
+
+      .modal-caption {
+        margin-top: 1rem;
+        color: var(--accent-gold);
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        text-align: center;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      }
+
+      .close-button {
+        position: absolute;
+        top: -50px;
+        right: 0;
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-size: 2rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        line-height: 1;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      /* Scrollbar styling for WebKit browsers (Chrome, Safari, Edge based on Chromium) */
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--primary-bg); 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #3e4c70; 
+        border-radius: 5px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-gold); 
+      }
+      
+      /* Scrollbar styling for Edge/IE */
+      body {
+        scrollbar-width: thin;
+        scrollbar-color: #3e4c70 var(--primary-bg);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 class="header-title">Van Gogh Gallery</h1>
+      <p class="header-subtitle">探索文森特·梵高的艺术世界</p>
+    </header>
+    
+    <main class="gallery-container">
+      <div class="gallery-grid" id="gallery-grid">
+        <!-- Artwork cards will be dynamically generated here -->
+      </div>
+    </main>
+
+    <footer>
+      <p>计科24-3李昊霖</p>
+      <p>Created for Art Lovers • 纪念文森特·梵高 (1853-1890)</p>
+    </footer>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="image-modal">
+      <div class="modal-content">
+        <button class="close-button" id="close-modal" aria-label="Close">&times;</button>
+        <img class="modal-image" id="modal-image" src="" alt="" />
+        <div class="modal-caption" id="modal-caption"></div>
+      </div>
+    </div>
+
+    <script>
+      // Artwork data
+      const artworks = [
+        {
+          id: 1,
+          title: "星月夜 (The Starry Night)",
+          originalTitle: "De sterrennacht",
+          year: 1889,
+          imageUrl: "https://miaobi-lite.bj.bcebos.com/miaobi/5mao/b%27MF8xNzI4Mjk2NDgyLjMxMDY2MQ%3D%3D%27/0.png",
+          description: "这是梵高最著名的作品之一，创作于他在圣雷米精神病院期间。画面描绘了充满动感的旋涡状星空，与宁静的村庄形成强烈对比，展现了他内心的激动与不安。"
+        },
+        {
+          id: 2,
+          title: "向日葵 (Sunflowers)",
+          originalTitle: "Zonnebloemen",
+          year: 1888,
+          imageUrl: "https://img1.baidu.com/it/u=3378355183,1266027336&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=608",
+          description: "梵高在阿尔勒创作了这著名的花卉系列。他使用极其丰富的黄色调，不仅象征着阳光和生命力，也代表着友谊和感激之情。"
+        },
+        {
+          id: 5,
+          title: "鸢尾花 (Irises)",
+          originalTitle: "Irises",
+          year: 1889,
+          imageUrl: "https://miaobi-lite.bj.bcebos.com/miaobi/5mao/b%27LV8xNzM0MTE1Mjg2LjUyNjQ4MzVfMTczNDExNTI4Ny4wMzc4MTcy%27/1.png",
+          description: "梵高在圣雷米精神病院的花园中创作了这幅生机勃勃的作品。画面受日本浮世绘影响，线条勾勒清晰，色彩对比强烈，展现了他在痛苦中对大自然生命力的赞美。"
+        },
+        {
+          id: 3,
+          title: "阿尔勒的卧室 (The Bedroom)",
+          originalTitle: "Slaapkamer te Arles",
+          year: 1888,
+          imageUrl: "https://img2.baidu.com/it/u=2750323633,2148232602&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=401",
+          description: "这幅画描绘了梵高在'黄房子'里的住所。虽然透视显得有些奇特，但他试图通过简朴的陈设和色彩的搭配来表达一种绝对的宁静与休息。"
+        },
+        {
+          id: 4,
+          title: "自画像 (Self-Portrait)",
+          originalTitle: "Zelfportret",
+          year: 1889,
+          imageUrl: "https://gips3.baidu.com/it/u=3810812305,3662959104&fm=3074&app=3074&f=JPEG",
+          description: "梵高一生画了数十幅自画像。这幅作品背景中旋涡状的笔触与他衣服上的纹理融为一体，强烈的眼神透露出画家坚定而不屈的灵魂。"
+        },
+        {
+          id: 6,
+          title: "盛开的杏花 (Almond Blossoms)",
+          originalTitle: "Amandelbloesem",
+          year: 1890,
+          imageUrl: "https://miaobi-lite.bj.bcebos.com/miaobi/5mao/b%27LV8xNzM2MTE1OTY1Ljc1MjE2ODdfMTczNjExNTk2OC41MDYyMjE4XzE3MzYxMTU5NzEuMzY0MjE0%27/2.png",
+          description: "这幅画是梵高为庆祝侄子出生而创作的礼物。受日本浮世绘影响，画面构图大胆，色彩清新，象征着新生命的觉醒和希望。"
+        }
+      ];
+
+      // DOM elements
+      const galleryGrid = document.getElementById('gallery-grid');
+      const modal = document.getElementById('image-modal');
+      const modalImage = document.getElementById('modal-image');
+      const modalCaption = document.getElementById('modal-caption');
+      const closeModal = document.getElementById('close-modal');
+
+      // Generate gallery cards
+      function generateGallery() {
+        artworks.forEach(artwork => {
+          const card = document.createElement('article');
+          card.className = 'artwork-card';
+          card.dataset.id = artwork.id.toString();
+          
+          card.innerHTML = `
+            <div class="image-container" data-id="${artwork.id}">
+              <img 
+                src="${artwork.imageUrl}" 
+                alt="${artwork.title}" 
+                class="artwork-image"
+                loading="lazy"
+              />
+            </div>
+            <div class="artwork-info">
+              <h2 class="artwork-title">${artwork.title}</h2>
+              <div class="artwork-meta">
+                ${artwork.year} • ${artwork.originalTitle}
+              </div>
+              <p class="artwork-description">${artwork.description}</p>
+            </div>
+          `;
+          
+          galleryGrid.appendChild(card);
+        });
+
+        // Add event listeners to image containers
+        document.querySelectorAll('.image-container').forEach(container => {
+          container.addEventListener('click', () => {
+            const id = parseInt(container.dataset.id);
+            const artwork = artworks.find(a => a.id === id);
+            if (artwork) {
+              openModal(artwork);
+            }
+          });
+        });
+      }
+
+      // Open modal with artwork
+      function openModal(artwork) {
+        modalImage.src = artwork.imageUrl;
+        modalImage.alt = artwork.title;
+        modalCaption.textContent = `${artwork.title} (${artwork.year})`;
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+      }
+
+      // Close modal
+      function closeModalFunc() {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }
+
+      // Event listeners
+      closeModal.addEventListener('click', closeModalFunc);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeModalFunc();
+        }
+      });
+
+      // Close modal with Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'flex') {
+          closeModalFunc();
+        }
+      });
+
+      // Initialize the gallery
+      generateGallery();
+    </script>
+  </body>
+</html>
